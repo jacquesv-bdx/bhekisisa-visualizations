@@ -188,28 +188,31 @@
 
   <div class="controls">
     <div class="control-group">
-      <label for="fsw-select">FSW</label>
+      <label for="fsw-select">Female sex workers</label>
+      <br>
       <select id="fsw-select">
         <option value="">Select %</option>
       </select>
     </div>
 
     <div class="control-group">
-      <label for="msm-select">MSM</label>
+      <label for="msm-select">Men who have sex with men</label>
+      <br>
       <select id="msm-select">
         <option value="">Select %</option>
       </select>
     </div>
 
     <div class="control-group">
-      <label for="agyw-select">AGYW</label>
+      <label for="agyw-select">Adolescent girls and young woman</label>
       <select id="agyw-select">
         <option value="">Select %</option>
       </select>
     </div>
 
     <div class="control-group">
-      <label for="pbf-select">PBF</label>
+      <label for="pbf-select">Pregnant / breastfeeding </label>
+      <br>
       <select id="pbf-select">
         <option value="">Select %</option>
       </select>
@@ -262,44 +265,115 @@
   function populateDropdowns(triggeredById = null) {
     console.log('Inside popdd with triggered id:' + triggeredById);
 
-    // if (triggeredById) {
-    //
-    //   console.log('Dropdown population triggered by:', triggeredById);
-    //   // You can add specific logic here based on which select triggered the call
-    //   // For example:
-    //   switch(triggeredById) {
-    //     case 'fsw-select':
-    //       console.log('FSW select changed');
-    //       break;
-    //     case 'msm-select':
-    //       console.log('MSM select changed');
-    //       break;
-    //     case 'agyw-select':
-    //       console.log('AGYW select changed');
-    //       break;
-    //     case 'pbf-select':
-    //       console.log('PBF select changed');
-    //       break;
-    //   }
-    // }
+    let filteredData = lookupData;
+
+    console.log('A - Filtered Data Length:' + filteredData.length);
+    let ddValues = null;
+    let fswValue = 0;
+    let msmValue = 0;
+    let agywValue = 0;
+    if (triggeredById == null) {
+      ddValues = [...new Set(filteredData.map(d => d.FSW))].sort((a, b) => a - b);
+      populateSelect('fsw-select', ddValues);
+      document.getElementById('msm-select').disabled = true;
+      document.getElementById('agyw-select').disabled = true;
+      document.getElementById('pbf-select').disabled = true;
+    }
+    else
+    {
+      switch(triggeredById) {
+        case 'fsw-select':
+          document.getElementById('msm-select').disabled = false;
+          document.getElementById('agyw-select').disabled = true;
+          document.getElementById('pbf-select').disabled = true;
+
+          fswValue = parseFloat(document.getElementById('fsw-select').value);
+          if (!isNaN(fswValue)) {
+            filteredData = filteredData.filter(item => item.FSW === fswValue);
+          }
+          console.log('B - Filtered Data Length:' + filteredData.length);
+          ddValues = [...new Set(filteredData.map(d => d.MSM))].sort((a, b) => a - b);
+          populateSelect('msm-select', ddValues);
+          break;
+        case 'msm-select':
+          document.getElementById('msm-select').disabled = true;
+          document.getElementById('agyw-select').disabled = false;
+          document.getElementById('pbf-select').disabled = true;
+
+          fswValue = parseFloat(document.getElementById('fsw-select').value);
+          msmValue = parseFloat(document.getElementById('msm-select').value);
+
+          if (!isNaN(fswValue)) {
+            filteredData = filteredData.filter(item => item.FSW === fswValue);
+          }
+          console.log('C1 - Filtered Data Length:' + filteredData.length);
+
+          if (!isNaN(msmValue)) {
+            filteredData = filteredData.filter(item => item.MSM === msmValue);
+          }
+          console.log('C2 - Filtered Data Length:' + filteredData.length);
+
+          ddValues = [...new Set(filteredData.map(d => d.AGYW))].sort((a, b) => a - b);
+          populateSelect('agyw-select', ddValues);
+          break;
+        case 'agyw-select':
+          document.getElementById('msm-select').disabled = true;
+          document.getElementById('agyw-select').disabled = true;
+          document.getElementById('pbf-select').disabled = false;
+
+          fswValue = parseFloat(document.getElementById('fsw-select').value);
+          msmValue = parseFloat(document.getElementById('msm-select').value);
+          agywValue = parseFloat(document.getElementById('agyw-select').value);
+
+          if (!isNaN(fswValue)) {
+            filteredData = filteredData.filter(item => item.FSW === fswValue);
+            console.log('D1 - Filtered Data Length:' + filteredData.length);
+          }
+          if (!isNaN(msmValue)) {
+            filteredData = filteredData.filter(item => item.MSM === msmValue);
+            console.log('D2 - Filtered Data Length:' + filteredData.length);
+          }
+          if (!isNaN(agywValue)) {
+            filteredData = filteredData.filter(item => item.AGYW === agywValue);
+            console.log('D3 - Filtered Data Length:' + filteredData.length);
+          }
+          ddValues = [...new Set(filteredData.map(d => d.PBF))].sort((a, b) => a - b);
+          populateSelect('pbf-select', ddValues);
+          break;
+
+        case 'pbf-select':
+          document.getElementById('msm-select').disabled = true;
+          document.getElementById('agyw-select').disabled = true;
+          document.getElementById('pbf-select').disabled = true;
+
+          updateVisualization();
+          break;
+      }
+
+
+
+    }
 
     // Get unique values for each population
-    const fswValues = [...new Set(lookupData.map(d => d.FSW))].sort((a, b) => a - b);
-    const msmValues = [...new Set(lookupData.map(d => d.MSM))].sort((a, b) => a - b);
-    const agywValues = [...new Set(lookupData.map(d => d.AGYW))].sort((a, b) => a - b);
-    const pbfValues = [...new Set(lookupData.map(d => d.PBF))].sort((a, b) => a - b);
+    // const msmValues = [...new Set(lookupData.map(d => d.MSM))].sort((a, b) => a - b);
+    // const agywValues = [...new Set(lookupData.map(d => d.AGYW))].sort((a, b) => a - b);
+    // const pbfValues = [...new Set(lookupData.map(d => d.PBF))].sort((a, b) => a - b);
 
-    // Only repopulate if this is a triggered call, not the initial population
-    if (triggeredById) {
-      populateSelect('fsw-select', fswValues);
-      populateSelect('msm-select', msmValues);
-      populateSelect('agyw-select', agywValues);
-      populateSelect('pbf-select', pbfValues);
-    }
+    // populateSelect('fsw-select', fswValues);
+    // populateSelect('msm-select', msmValues);
+    // populateSelect('agyw-select', agywValues);
+    // populateSelect('pbf-select', pbfValues);
+
   }
 
   function populateSelect(id, values) {
     const select = document.getElementById(id);
+    select.innerHTML = '';
+
+    let selectPrompt = document.createElement('option');
+    selectPrompt.textContent = 'Select %';
+    select.appendChild(selectPrompt);
+
     values.forEach(value => {
       const option = document.createElement('option');
       option.value = value;
@@ -309,7 +383,6 @@
 
     select.addEventListener('change', function() {
       populateDropdowns(id); // Pass the ID of the select that triggered the change
-      updateVisualization();
     });
   }
 
