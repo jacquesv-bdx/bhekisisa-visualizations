@@ -12,8 +12,8 @@
     }
 
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      font-family: 'Source Sans 3', 'Open Sans', 'Source Sans Pro', sans-serif;
+      #background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       min-height: 100vh;
       padding: 20px;
       display: flex;
@@ -46,7 +46,7 @@
 
     .controls {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 20px;
       margin-bottom: 30px;
     }
@@ -188,28 +188,28 @@
 
   <div class="controls">
     <div class="control-group">
-      <label for="fsw-select">FSW (Female Sex Workers)</label>
+      <label for="fsw-select">FSW</label>
       <select id="fsw-select">
         <option value="">Select %</option>
       </select>
     </div>
 
     <div class="control-group">
-      <label for="msm-select">MSM (Men who have Sex with Men)</label>
+      <label for="msm-select">MSM</label>
       <select id="msm-select">
         <option value="">Select %</option>
       </select>
     </div>
 
     <div class="control-group">
-      <label for="agyw-select">AGYW (Adolescent Girls & Young Women)</label>
+      <label for="agyw-select">AGYW</label>
       <select id="agyw-select">
         <option value="">Select %</option>
       </select>
     </div>
 
     <div class="control-group">
-      <label for="pbf-select">Pregnant/Breastfeeding</label>
+      <label for="pbf-select">PBF</label>
       <select id="pbf-select">
         <option value="">Select %</option>
       </select>
@@ -259,17 +259,43 @@
       document.getElementById('error-message').style.display = 'block';
     });
 
-  function populateDropdowns() {
+  function populateDropdowns(triggeredById = null) {
+    console.log('Inside popdd with triggered id:' + triggeredById);
+
+    // if (triggeredById) {
+    //
+    //   console.log('Dropdown population triggered by:', triggeredById);
+    //   // You can add specific logic here based on which select triggered the call
+    //   // For example:
+    //   switch(triggeredById) {
+    //     case 'fsw-select':
+    //       console.log('FSW select changed');
+    //       break;
+    //     case 'msm-select':
+    //       console.log('MSM select changed');
+    //       break;
+    //     case 'agyw-select':
+    //       console.log('AGYW select changed');
+    //       break;
+    //     case 'pbf-select':
+    //       console.log('PBF select changed');
+    //       break;
+    //   }
+    // }
+
     // Get unique values for each population
     const fswValues = [...new Set(lookupData.map(d => d.FSW))].sort((a, b) => a - b);
     const msmValues = [...new Set(lookupData.map(d => d.MSM))].sort((a, b) => a - b);
     const agywValues = [...new Set(lookupData.map(d => d.AGYW))].sort((a, b) => a - b);
     const pbfValues = [...new Set(lookupData.map(d => d.PBF))].sort((a, b) => a - b);
 
-    populateSelect('fsw-select', fswValues);
-    populateSelect('msm-select', msmValues);
-    populateSelect('agyw-select', agywValues);
-    populateSelect('pbf-select', pbfValues);
+    // Only repopulate if this is a triggered call, not the initial population
+    if (triggeredById) {
+      populateSelect('fsw-select', fswValues);
+      populateSelect('msm-select', msmValues);
+      populateSelect('agyw-select', agywValues);
+      populateSelect('pbf-select', pbfValues);
+    }
   }
 
   function populateSelect(id, values) {
@@ -281,7 +307,10 @@
       select.appendChild(option);
     });
 
-    select.addEventListener('change', updateVisualization);
+    select.addEventListener('change', function() {
+      populateDropdowns(id); // Pass the ID of the select that triggered the change
+      updateVisualization();
+    });
   }
 
   function updateVisualization() {
