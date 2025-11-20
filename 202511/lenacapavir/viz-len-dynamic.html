@@ -13,7 +13,6 @@
 
     body {
       font-family: 'Source Sans 3', 'Open Sans', 'Source Sans Pro', sans-serif;
-      #background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       min-height: 100vh;
       padding: 20px;
       display: flex;
@@ -25,9 +24,9 @@
       background: white;
       border-radius: 20px;
       padding: 40px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-      max-width: 900px;
-      width: 100%;
+      /*box-shadow: 0 20px 60px rgba(0,0,0,0.3);*/
+      /*max-width: 900px;*/
+      width: 50%;
     }
 
     h1 {
@@ -83,22 +82,22 @@
     }
 
     .result-box {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: #055978;
       color: white;
-      padding: 20px;
+      padding: 10px;
       border-radius: 12px;
       text-align: center;
-      margin-bottom: 30px;
+      margin-bottom: 12px;
     }
 
     .result-box h2 {
-      font-size: 18px;
+      font-size: 24px;
       margin-bottom: 10px;
       opacity: 0.9;
     }
 
     .result-box .number {
-      font-size: 48px;
+      font-size: 18px;
       font-weight: bold;
       margin-bottom: 5px;
     }
@@ -110,21 +109,27 @@
 
     .icons-container {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 15px;
-      margin-bottom: 30px;
+      grid-template-columns: repeat(17, 1fr);
+      gap: 5px;
+      margin-bottom: 5px;
       justify-items: center;
     }
 
     .icon {
-      font-size: 40px;
+      font-size: 35px;
       transition: transform 0.3s;
       cursor: pointer;
+      display: flex;
+      align-items: center;
     }
 
-    .icon:hover {
-      transform: scale(1.2);
+    .icon-image {
+      height: 60px;
+
     }
+
+
+
 
     .legend {
       display: flex;
@@ -138,6 +143,11 @@
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .legend-image {
+      height: 40px;
+
     }
 
     .legend-color {
@@ -226,7 +236,6 @@
   <div class="result-box">
     <h2>Infections Averted</h2>
     <div class="number" id="infections-number">-</div>
-    <div class="label">over 2026-2030</div>
   </div>
 
   <div class="icons-container" id="icons-container">
@@ -235,12 +244,12 @@
 
   <div class="legend">
     <div class="legend-item">
-      <div class="legend-color" style="background: #22c55e;">🧍</div>
-      <span class="legend-text">Infections Averted</span>
+      <div><img class="legend-image" src="img/Human_100.png"/></div>
+      <span class="legend-text">250 Infections Averted</span>
     </div>
     <div class="legend-item">
-      <div class="legend-color" style="background: #ef4444;">🧍</div>
-      <span class="legend-text">Infections Not Averted</span>
+      <div><img class="legend-image" src="img/Human_0.png"/></div>
+      <span class="legend-text">250 Infections Not Averted</span>
     </div>
   </div>
 </div>
@@ -410,12 +419,13 @@
       document.getElementById('infections-number').textContent = match.infections_averted.toLocaleString();
 
       // Calculate proportion of green icons based on infections averted
-      // Map 5000-21000 to 0-42 icons
-      const minInfections = 5000;
+      // Map 0-21000 to 0-84 icons
+      const minInfections = 0;
       const maxInfections = 21000;
-      const greenIcons = Math.round(((match.infections_averted - minInfections) / (maxInfections - minInfections)) * 42);
+      const greenIcons = Math.round(((match.infections_averted - minInfections) / (maxInfections - minInfections)) * 84);
+      const fraction = (((match.infections_averted - minInfections) / (maxInfections - minInfections)) * 84) - greenIcons;
 
-      generateIcons(greenIcons);
+      generateIcons(greenIcons,fraction);
     } else {
       document.getElementById('error-message').style.display = 'block';
       document.getElementById('infections-number').textContent = '-';
@@ -423,22 +433,30 @@
     }
   }
 
-  function generateIcons(greenCount) {
+  function generateIcons(greenCount,fraction = 0.0) {
     const container = document.getElementById('icons-container');
     container.innerHTML = '';
 
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < 85; i++) {
       const icon = document.createElement('div');
       icon.className = 'icon';
 
       if (i < greenCount) {
-        // Green icon for infections averted
-        icon.innerHTML = '<span style="filter: hue-rotate(90deg);">🧍</span>';
-        icon.style.color = '#22c55e';
+        icon.innerHTML = '<img class="icon-image" src="img/Human_100.png"/>';
+      } else if (i === greenCount && fraction > 0) {
+          if (fraction < 0.25) {
+            icon.innerHTML = '<img class="icon-image" src="img/Human_25.png"/>';
+          } else if (fraction < 0.33) {
+            icon.innerHTML = '<img class="icon-image" src="img/Human_33.png"/>';
+          } else if (fraction < 0.50) {
+            icon.innerHTML = '<img class="icon-image" src="img/Human_50.png"/>';
+          } else if (fraction < 0.66) {
+            icon.innerHTML = '<img class="icon-image" src="img/Human_66.png"/>';
+          } else if (fraction < 0.75) {
+            icon.innerHTML = '<img class="icon-image" src="img/Human_75.png"/>';
+          }
       } else {
-        // Red icon for infections not averted
-        icon.innerHTML = '🧍';
-        icon.style.color = '#ef4444';
+        icon.innerHTML = '<img class="icon-image" src="img/Human_0.png"/>';
       }
 
       container.appendChild(icon);
